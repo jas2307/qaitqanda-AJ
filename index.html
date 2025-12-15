@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qazaqstan TV: Абай Жолы - Интерактивті Сабақ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-purple: #bc13fe;
+            --neon-gold: #ffd700;
+            --bg-dark: #050505;
+            --panel-bg: rgba(20, 20, 30, 0.85);
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-dark);
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* Parallax Background */
+        .parallax-bg {
+            background-image: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRYPSsmJZa3Hui5wgu8g_CiRtPmbtENAHi4JA&s');
+            height: 100vh;
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: -1;
+            filter: brightness(0.4) contrast(1.2);
+        }
+
+        /* Cyberpunk Grid Overlay */
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(rgba(0, 243, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Typography */
+        h1, h2, h3, .cyber-font {
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+        }
+
+        /* Glass Panel */
+        .cyber-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cyber-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+        }
+
+        /* TV Header Style */
+        .tv-header {
+            background: linear-gradient(90deg, #003366 0%, #000 100%);
+            border-bottom: 2px solid var(--neon-gold);
+        }
+
+        .live-badge {
+            animation: pulse-red 2s infinite;
+        }
+
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 0, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0); }
+        }
+
+        /* Cyber Inputs & Interactive Elements */
+        .cyber-input {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid #333;
+            color: var(--neon-blue);
+            transition: all 0.3s ease;
+        }
+        .cyber-input:focus {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+            outline: none;
+        }
+
+        /* Tabs */
+        .tab-btn.active {
+            background: rgba(0, 243, 255, 0.2);
+            border-bottom: 2px solid var(--neon-blue);
+            color: var(--neon-blue);
+            text-shadow: 0 0 8px var(--neon-blue);
+        }
+
+        /* Quiz Styles */
+        .option-btn {
+            transition: all 0.2s;
+        }
+        .option-btn:hover {
+            background: rgba(188, 19, 254, 0.2);
+            border-color: var(--neon-purple);
+        }
+        .option-btn.selected {
+            background: rgba(188, 19, 254, 0.5);
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 10px var(--neon-purple);
+        }
+        .correct {
+            background: rgba(0, 255, 0, 0.3) !important;
+            border-color: lime !important;
+        }
+        .wrong {
+            background: rgba(255, 0, 0, 0.3) !important;
+            border-color: red !important;
+        }
+
+        /* Specific Question Types */
+        .match-item {
+            background: rgba(0,0,0,0.4);
+            border: 1px solid #444;
+            padding: 10px;
+            margin-bottom: 5px;
+        }
+        .order-item {
+            cursor: move;
+            background: rgba(0, 243, 255, 0.1);
+            border: 1px solid var(--neon-blue);
+            padding: 10px;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Checkbox Custom Style */
+        .cyber-checkbox {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--neon-purple);
+            background: transparent;
+            cursor: pointer;
+            position: relative;
+            margin-right: 10px;
+        }
+        .cyber-checkbox:checked {
+            background: var(--neon-purple);
+        }
+        .cyber-checkbox:checked::after {
+            content: '✔';
+            position: absolute;
+            color: white;
+            font-size: 14px;
+            left: 3px;
+            top: -2px;
+        }
+
+        /* Reading Modal */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 100; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.9);
+            backdrop-filter: blur(5px);
+        }
+
+        /* Sample Answer Toggle */
+        .sample-content {
+            display: none;
+            margin-top: 0.5rem;
+            padding: 0.75rem;
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px dashed #00ff00;
+            border-radius: 0.25rem;
+            color: #4ade80;
+            font-size: 0.85rem;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: var(--neon-blue); border-radius: 4px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Audio Context for Cyber Sounds -->
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playCyberSound(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            const now = audioCtx.currentTime;
+            
+            if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, now);
+                osc.frequency.exponentialRampToValueAtTime(300, now + 0.1);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start();
+                osc.stop(now + 0.1);
+            } else if (type === 'success') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.linearRampToValueAtTime(800, now + 0.2);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.linearRampToValueAtTime(0, now + 0.5);
+                osc.start();
+                osc.stop(now + 0.5);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, now);
+                osc.frequency.linearRampToValueAtTime(100, now + 0.3);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.linearRampToValueAtTime(0, now + 0.3);
+                osc.start();
+                osc.stop(now + 0.3);
+            }
+        }
+
+        function toggleSample(id) {
+            const el = document.getElementById(id);
+            if (el.style.display === 'block') {
+                el.style.display = 'none';
+            } else {
+                el.style.display = 'block';
+                playCyberSound('click');
+            }
+        }
+    </script>
+
+    <!-- Backgrounds -->
+    <div class="parallax-bg"></div>
+    <div class="grid-overlay"></div>
+
+    <!-- Header -->
+    <header class="tv-header p-4 flex justify-between items-center shadow-lg relative z-10">
+        <div class="flex items-center gap-4">
+            <div class="bg-blue-600 text-white font-bold px-3 py-1 rounded cyber-font tracking-widest">
+                JA hub
+            </div>
+            <div class="text-xs text-blue-300 hidden md:block border-l pl-3 border-gray-500">
+                Әдебиет • 11-сынып • Абай Жолы
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <button onclick="openModal()" class="text-cyan-400 hover:text-white border border-cyan-400 px-3 py-1 rounded text-sm uppercase cyber-font glitch-hover" onmouseenter="playCyberSound('click')">
+                <i class="fas fa-book-open mr-2"></i>Мәтінді Оқу
+            </button>
+            <div class="flex items-center gap-2 bg-red-900 bg-opacity-50 px-3 py-1 rounded-full border border-red-600">
+                <span class="w-2 h-2 bg-red-500 rounded-full live-badge"></span>
+                <span class="text-xs font-bold text-red-300 uppercase">Live Ether</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow p-4 md:p-8 relative z-10 flex flex-col items-center">
+        
+        <!-- Navigation Tabs -->
+        <div class="w-full max-w-6xl mb-6 flex border-b border-gray-700 bg-black bg-opacity-60 backdrop-blur">
+            <button onclick="switchTab('analysis')" id="tab-analysis" class="tab-btn active flex-1 py-4 text-center cyber-font text-lg font-bold text-gray-400 hover:text-white transition-colors" onmousedown="playCyberSound('click')">
+                <i class="fas fa-network-wired mr-2"></i> Талдау (Топтық Жұмыс)
+            </button>
+            <button onclick="switchTab('test')" id="tab-test" class="tab-btn flex-1 py-4 text-center cyber-font text-lg font-bold text-gray-400 hover:text-white transition-colors" onmousedown="playCyberSound('click')">
+                <i class="fas fa-microchip mr-2"></i> «Қайтқанда» бөлімі бойынша тест
+            </button>
+        </div>
+
+        <!-- TAB 1: ANALYSIS -->
+        <div id="content-analysis" class="w-full max-w-6xl animate-fade-in block">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Instruction Panel -->
+                <div class="cyber-panel p-6 rounded-lg md:col-span-2 bg-gradient-to-r from-blue-900/40 to-black/40">
+                    <h2 class="text-2xl text-cyan-400 mb-2"><i class="fas fa-tasks mr-2"></i> Тапсырма: Құндылықтарды Салыстыру</h2>
+                    <p class="text-gray-300 text-sm mb-4">
+                        Екі әлемді (Құнанбайдың билік әлемі мен Зере, Ұлжан, Барлас арқылы көрінген руханият әлемін) талдаңыз.
+                        Осы екі әлемнің Абайдың ақын болып қалыптасуына әсерін бағалаңыз.
+                    </p>
+                    <div class="flex items-center gap-2 text-xs text-yellow-500">
+                        <i class="fas fa-clock"></i> Уақыт: 10 минут
+                    </div>
+                </div>
+
+                <!-- Left World: Kunanbai -->
+                <div class="cyber-panel p-6 rounded-tl-3xl rounded-br-lg">
+                    <h3 class="text-xl text-red-500 mb-4 border-b border-red-500/30 pb-2">
+                        <i class="fas fa-chess-king mr-2"></i> Құнанбай Әлемі
+                    </h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="block text-xs text-gray-400 uppercase">Негізгі Құндылықтар</label>
+                                <button onclick="toggleSample('sample-kunanbai-1')" class="text-xs text-cyan-500 hover:text-cyan-300 underline"><i class="fas fa-eye mr-1"></i>Үлгі</button>
+                            </div>
+                            <textarea class="cyber-input w-full h-24 p-3 rounded bg-transparent text-sm" placeholder="Мәтінге сүйеніп жазыңыз..."></textarea>
+                            <div id="sample-kunanbai-1" class="sample-content">
+                                <strong>Үлгі:</strong> Билік, қатаң тәртіп, заң, суық ақыл, ел басқару дәстүрі, талапшылдық.
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="block text-xs text-gray-400 uppercase">Абайға әсері</label>
+                                <button onclick="toggleSample('sample-kunanbai-2')" class="text-xs text-cyan-500 hover:text-cyan-300 underline"><i class="fas fa-eye mr-1"></i>Үлгі</button>
+                            </div>
+                            <textarea class="cyber-input w-full h-24 p-3 rounded bg-transparent text-sm" placeholder="Әкесінің қаталдығы Абайға қалай әсер етті?"></textarea>
+                            <div id="sample-kunanbai-2" class="sample-content">
+                                <strong>Үлгі:</strong> Абайды ширатты, жауапкершілікке үйретті, сөзін салмақтап сөйлеуге, эмоциясын жасыруға және сабырлы болуға баулыды.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right World: Spirituality -->
+                <div class="cyber-panel p-6 rounded-tr-3xl rounded-bl-lg">
+                    <h3 class="text-xl text-green-400 mb-4 border-b border-green-400/30 pb-2">
+                        <i class="fas fa-leaf mr-2"></i> Руханият Әлемі (Зере, Ұлжан, Барлас)
+                    </h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="block text-xs text-gray-400 uppercase">Негізгі Құндылықтар</label>
+                                <button onclick="toggleSample('sample-ruh-1')" class="text-xs text-cyan-500 hover:text-cyan-300 underline"><i class="fas fa-eye mr-1"></i>Үлгі</button>
+                            </div>
+                            <textarea class="cyber-input w-full h-24 p-3 rounded bg-transparent text-sm" placeholder="Зере мен Барластың рөлі..."></textarea>
+                            <div id="sample-ruh-1" class="sample-content">
+                                <strong>Үлгі:</strong> Мейірім, махаббат, өнер, шежіре, халық мұрасы, ертегілер мен жырлар, рухани еркіндік.
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="block text-xs text-gray-400 uppercase">Абайға әсері</label>
+                                <button onclick="toggleSample('sample-ruh-2')" class="text-xs text-cyan-500 hover:text-cyan-300 underline"><i class="fas fa-eye mr-1"></i>Үлгі</button>
+                            </div>
+                            <textarea class="cyber-input w-full h-24 p-3 rounded bg-transparent text-sm" placeholder="Әжесінің ертегілері мен Барластың жыры..."></textarea>
+                            <div id="sample-ruh-2" class="sample-content">
+                                <strong>Үлгі:</strong> Ақындық дарынын оятты, қиялын ұштады, рухани байытты, сөз өнеріне деген құштарлығын арттырды, ел мұңын түсінуге жетеледі.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quote Analysis -->
+                <div class="cyber-panel p-6 rounded-lg md:col-span-2 mt-2 border-t-4 border-t-yellow-500">
+                    <h3 class="text-lg text-yellow-400 mb-3"><i class="fas fa-quote-left mr-2"></i> Цитата Талдау</h3>
+                    <p class="italic text-gray-300 mb-4 text-lg font-serif">"Молда болдың ба? Бойыңдай боп білімің де өсті ме?"</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="block text-xs text-gray-400">Кекету ме, әлде сынау ма?</label>
+                                <button onclick="toggleSample('sample-quote-1')" class="text-xs text-cyan-500 hover:text-cyan-300 underline"><i class="fas fa-eye mr-1"></i>Үлгі</button>
+                            </div>
+                            <input type="text" class="cyber-input w-full p-2 rounded" placeholder="Өз ойыңыз...">
+                            <div id="sample-quote-1" class="sample-content">
+                                <strong>Үлгі:</strong> Бұл сұрақта әкелік сынау басым. Құнанбай баласының тек сыртқы бойы ғана емес, ішкі ой-өрісі мен білімінің де өскенін тексергісі келді.
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="block text-xs text-gray-400">Абайдың жауабының маңызы</label>
+                                <button onclick="toggleSample('sample-quote-2')" class="text-xs text-cyan-500 hover:text-cyan-300 underline"><i class="fas fa-eye mr-1"></i>Үлгі</button>
+                            </div>
+                            <input type="text" class="cyber-input w-full p-2 rounded" placeholder="Абай қалай жауап берді?">
+                            <div id="sample-quote-2" class="sample-content">
+                                <strong>Үлгі:</strong> Абай ақталмай, қысқа да нұсқа, салмақты жауап берді. Бұл оның балалықтан арылып, тоқтамізімді, естияр болғанын танытты.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: TEST -->
+        <div id="content-test" class="w-full max-w-4xl animate-fade-in hidden">
+            <div class="cyber-panel p-6 rounded-lg">
+                <div class="flex justify-between items-center mb-6 border-b border-gray-700 pb-4">
+                    <h2 class="text-2xl text-neon-purple cyber-font">Білімді Тексеру</h2>
+                    <div class="text-xl font-bold text-cyan-400" id="score-display">0 / 20</div>
+                </div>
+                
+                <p class="text-yellow-500 text-xs mb-4 uppercase tracking-widest bg-black bg-opacity-40 p-2 rounded">
+                    <i class="fas fa-exclamation-triangle mr-2"></i> Тапсырмалар әр түрлі форматта: ретін табу, сәйкестендіру, көп жауапты!
+                </p>
+
+                <div id="quiz-container" class="space-y-8 max-h-[60vh] overflow-y-auto pr-4">
+                    <!-- Questions will be injected here by JS -->
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-gray-700 flex justify-end">
+                    <button onclick="checkAnswers()" class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold py-3 px-8 rounded shadow-lg transform hover:scale-105 transition-all cyber-font" onmousedown="playCyberSound('click')">
+                        Нәтижені Көру
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- News Ticker -->
+    <div class="fixed bottom-0 left-0 w-full bg-black border-t border-cyan-800 h-10 flex items-center overflow-hidden z-20">
+        <div class="bg-cyan-800 text-black font-bold px-4 h-full flex items-center z-10">
+            NEWS FEED
+        </div>
+        <div class="whitespace-nowrap animate-marquee text-cyan-400 text-sm flex items-center">
+            <span class="mx-8">• Абай ауылға оралды: үш күндік жол аяқталды •</span>
+            <span class="mx-8">• Есембай жырасында ұрылар қаупі сейілді •</span>
+            <span class="mx-8">• Құнанбай ауылына Барлас ақын мен Байкөкше жыршы келді •</span>
+            <span class="mx-8">• "Қобыланды батыр" жыры алғаш рет орындалды •</span>
+            <span class="mx-8">• Майбасар старшын Абайдың жауабына таңғалды •</span>
+            <span class="mx-8 text-yellow-300 italic">«Шырағым, ержетерсің... Шындасаң, шыңға жетерсің!» — Барлас ақынның Абайға берген батасы •</span>
+        </div>
+    </div>
+
+    <!-- Text Modal -->
+    <div id="textModal" class="modal">
+        <div class="bg-gray-900 w-11/12 md:w-3/4 mx-auto mt-10 rounded-lg border border-cyan-500 shadow-2xl h-[85vh] flex flex-col relative">
+            <div class="p-4 border-b border-gray-700 flex justify-between items-center bg-gray-800 rounded-t-lg">
+                <h2 class="text-xl text-cyan-400 cyber-font">Мәтін: «Қайтқанда»</h2>
+                <button onclick="closeModal()" class="text-red-500 hover:text-red-400 text-2xl font-bold">&times;</button>
+            </div>
+            <div class="p-6 overflow-y-auto text-gray-300 leading-relaxed font-serif text-lg">
+                <!-- Text Content Here -->
+                <p class="mb-4"><strong>Үш күндік жолдың бүгінгі, соңғы күніне бала шәкірт барын салды.</strong> Қорықтан күн шыға атқа мінейік деп асыққан-ды. Бұны қаладан алып қайтқалы барған ағайыны Байтасты да таң атар-атпаста өзі оятып тұрғызып еді...</p>
+                <p class="mb-4">Тақырбұлақ тұсына келгенде Байтастар баланы жеке шабудан тежеп: «Енді бізден ұзап кетпе! Анау Есембайдың жырасын білесің ғой!.. Ұры жатады...» - деді.</p>
+                <p class="mb-4">Бірақ қаладан, жабырқау медреседен жаңа құтылып, енді үйіне, ауылға жетуге асыққан бала шәкірт ол сөздерді тыңдайын деп ойысқан жоқ.</p>
+                <p class="mb-4">Көлқайнардағы Құнанбай ауылына кешкі екіндіде жетті. Бұның бәрі «Құнанбай ауылы» деп аталады.</p>
+                <p class="mb-4">Абай алдымен шешесін көріп ұмтылды, бірақ Ұлжан: «Әй, шырағым, балам, әуелі ар жағыңда әкең тұр... Сәлем бер!» - деді. Құнанбай салқын амандасты. «Балам, бойың өсіп, ержетіп қалыпсың-ау! Молда болдың ба? Бойыңдай боп білімің де өсті ме?» - деді.</p>
+                <p class="mb-4">Абай: «Шүкірлік, әке, ат барған соң, дәріс тамам болмаса да, хазіреттің рұқсатын, фатихасын алып қайттым», - деді сабырмен. Майбасар мұны ұнатты.</p>
+                <p class="mb-4">Кезек өз шешесіне келгенде, ол сүйген жоқ. Қатты бір қысып, бауырына басып тұрды да, маңдайынан иіскеді. Ана құшағы!.. Зере әжесі: «Жаман неме, маған бұрын келмей...» деп жылап жіберді.</p>
+                <p class="mb-4">Абай биыл он үште еді. Бойы өскен, бірақ арық, өңі бозғылт. Ол әжесімен дос болды. Зере көп ертегі, аңыздар айтатын («Еділ-Жайық», «Құла мерген»).</p>
+                <p class="mb-4">Кейін ауылға екі қонақ келді: Байкөкше жыршы және ақын Барлас. Барлас Абайға бірден ұнады. Ол «Қобыланды батыр» жырын жырлады. Абай қатты әсерленді.</p>
+                <p class="mb-4">Барлас жырларында заман зарын, ұлықтардың озбырлығын астарлап айтатын («Аға сұлтан ұлық бар...»). Абай мұны түсініп, Майбасар старшын туралы деп ойлайтын.</p>
+                <p class="mb-4">Кетерде Барлас Абайға бата беріп, домбырасын ұсынды: «Шырағым, ержетерсің... Шындасаң, шыңға жетерсің».</p>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .animate-marquee { animation: marquee 25s linear infinite; }
+        @keyframes marquee { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .animate-fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+
+    <script>
+        // Tab Logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('tab-' + tabId).classList.add('active');
+            document.getElementById('content-analysis').classList.add('hidden');
+            document.getElementById('content-test').classList.add('hidden');
+            const content = document.getElementById('content-' + tabId);
+            content.classList.remove('hidden');
+            content.classList.add('animate-fade-in');
+        }
+
+        function openModal() { document.getElementById('textModal').style.display = 'block'; }
+        function closeModal() { document.getElementById('textModal').style.display = 'none'; }
+
+        // --- NEW QUIZ DATA & LOGIC ---
+        // Types: 'single', 'multiple', 'order', 'match', 'text'
+        const questions = [
+            { 
+                type: 'single',
+                points: 1,
+                q: "Мәтіндегі Құнанбайдың «Молда болдың ба?» деген сұрағының астарында қандай психологиялық нюанс басым?", 
+                options: ["Абайдың діни біліміне деген шынайы қызығушылық", "Баласын ұзақ көрмегендіктен туған сағыныш", "Қаладан оралған баласының болмысына деген сыни көзқарас пен күдік", "Молда болудың мансаптық маңызын түсіндіру"], 
+                ans: 2 
+            },
+            {
+                type: 'multiple',
+                points: 2,
+                q: "Абайдың қаладан оралғандағы сырт келбетіндегі өзгерістерді табыңыз (Бірнеше дұрыс жауап).",
+                options: ["Бойы өскен, қол-аяғы ұзарған", "Толықсып, бетіне қан жүгірген", "Өңі бозғылт, реңі солғын", "Шоқша сақал қойған", "Мұрны біраз ұзарып қалған"],
+                ans: [0, 2, 4] // Indices of correct answers
+            },
+            {
+                type: 'order',
+                points: 2,
+                q: "Абайдың ауылға келгеннен кейінгі іс-әрекеттерін дұрыс ретпен орналастырыңыз.",
+                items: ["Зере әжесіне барып құшақтасуы", "Құнанбайға барып сәлем беруі", "Ұлжан мен Айғызға амандасуы", "Ең алдымен Ұлжанға қарай жүруі"],
+                ans: [3, 1, 2, 0] 
+            },
+            {
+                type: 'match',
+                points: 2,
+                q: "Кейіпкерлерді олардың мәтіндегі рөлімен немесе сипаттамасымен сәйкестендіріңіз.",
+                pairs: [
+                    { left: "Барлас", right: "Абайға бата беріп, домбыра ұсынған ақын" },
+                    { left: "Майбасар", right: "Абайдың жауабын ұнатып, сөзге араласқан" },
+                    { left: "Зере", right: "Көптен бері дұғасында сақтаған мейірім иесі" },
+                    { left: "Байтас", right: "Қаладан алып қайтқан жолсерік ағайын" }
+                ],
+            },
+            {
+                type: 'text',
+                points: 2,
+                q: "Барлас ақын «Аға сұлтан ұлық бар...» деп жырлағанда, Абай іштей кімді меңзеді деп ойлады? (Есімді жазыңыз)",
+                ans: ["Майбасар", "Майбасарды", "Майбасар старшын"] 
+            },
+            { 
+                type: 'single', 
+                points: 1,
+                q: "Абайдың «Шүкірлік, әке... хазіреттің рұқсатын, фатихасын алып қайттым» деген жауабы оның қандай қасиетін көрсетеді?", 
+                options: ["Әкесінен қорыққан жасқаншақтығын", "Дін жолын қатты ұстанатынын", "Сабырлылығы мен тапқырлығын", "Оқуға деген құлшынысының жоқтығын"], 
+                ans: 2 
+            },
+            {
+                type: 'multiple',
+                points: 2,
+                q: "Мәтін бойынша «Есембай жырасы» қандай сипаттамаға ие? (Бірнеше дұрыс жауап)",
+                options: ["Құнанбайдың жайлауы", "Ұрылар жататын қауіпті жер", "Тақ иек артпасы бар жер", "Абайдың туған жері", "Жүргіншіні қоян-қолтық түсіретін сай"],
+                ans: [1, 2, 4]
+            },
+            {
+                type: 'order',
+                points: 2,
+                q: "Жол жүру барысындағы оқиғалар тізбегін қалпына келтіріңіз.",
+                items: ["Көлқайнардағы ауылға жету", "Тақырбұлақ тұсынан өту", "Қорықтан таң атар-атпаста шығу", "Байтас пен Жұмабайдың Абайды тежеуі"],
+                ans: [2, 1, 3, 0] 
+            },
+            {
+                type: 'match',
+                points: 2,
+                q: "Сөйлемдерді кім айтқанымен сәйкестендіріңіз.",
+                pairs: [
+                    { left: "«Молда болдың ба? Бойыңдай боп білімің де өсті ме?»", right: "Құнанбай" },
+                    { left: "«Анау Есембайдың жырасын білесің ғой!.. Ұры жатады...»", right: "Байтас/Жұмабай" },
+                    { left: "«Әй, шырағым, балам, әуелі ар жағыңда әкең тұр...»", right: "Ұлжан" },
+                    { left: "«Өзі, тіпті көшелі кісі боп қапты!»", right: "Майбасар" }
+                ]
+            },
+            {
+                type: 'text',
+                points: 2,
+                q: "Абай кімнің әңгімелерінен «Еділ-Жайық», «Жұпар қорығы» сияқты ертегілерді тыңдады? (Есімді жазыңыз)",
+                ans: ["Зере", "Зере әже", "әжесі", "әже"]
+            },
+            // Single choice questions (1 point each)
+            { type: 'single', points: 1, q: "Барлас ақынның Абайға ұнаған басты қасиеті қандай еді?", options: ["Оның байлығы мен мырзалығы", "Байкөкшемен айтысқаны", "Жарқылдақ, ашық мінезі және сөйлеу шеберлігі", "Құнанбайды мақтаған өлеңдері"], ans: 2 },
+            { type: 'single', points: 1, q: "Құнанбай неліктен Абай келгенде орнынан қозғалмады?", options: ["Аяғы ауырып отырғандықтан", "Батыстан келе жатқан басқа жолаушыларды күткендіктен", "Абайға ренжулі болғандықтан", "Ұйықтап жатқандықтан"], ans: 1 },
+            { type: 'single', points: 1, q: "Абай жолда неге серіктерінен оқшауланып, алға шаба берді?", options: ["Аты жүрдек болғандықтан", "Жолдастарымен ұрысып қалғандықтан", "Үйіне, ауылына деген сағыныштан", "Ұрылардан қашу үшін"], ans: 2 },
+            { type: 'single', points: 1, q: "Мәтіндегі «Тілі ұғымды, өмірі таныс болғаннан ба...» деген жолдар Абайдың қай жырды қабылдауына қатысты айтылған?", options: ["«Жүсіп-Зылиқа»", "«Қобыланды батыр» және қазақ жырлары", "«Шахнама»", "«Ләйлі-Мәжнүн»"], ans: 1 },
+            { type: 'single', points: 1, q: "Абайдың «балалықтан гөрі ірілеңкіреп, бозбалалық қалпына бейімденгенін» білдіретін деталь қандай?", options: ["Дауысының жуандауы", "Киім киісінің өзгеруі", "Мұрнының шолақтау болмай, ұзаруы", "Атқа мініп жүруі"], ans: 2 },
+            { type: 'single', points: 1, q: "Барлас пен Байкөкше ауылдан неге тез кете алмады?", options: ["Құнанбай жібермеді", "Аттары жоғалып кетті", "Абай мен Ұлжанның қалауымен қонақ болды", "Ауа райы бұзылды"], ans: 2 },
+            { type: 'single', points: 1, q: "Барлас ақын өзінің жырларында кімдердің сөздерін термелеп айтты?", options: ["Тек өз жанынан шығарғандарын", "Асанқайғы, Бұқар жырау, Марабай", "Орыс ақындарының өлеңдерін", "Абайдың өлеңдерін"], ans: 1 },
+            { type: 'single', points: 1, q: "Абай Барласқа ризашылығын қалай білдірді?", options: ["Ат мінгізді", "Ақша берді", "Түнде қойнына кіріп жатып, қатты құрметтеді", "Өлең арнады"], ans: 2 },
+            { type: 'single', points: 1, q: "Абайдың «дос таптым» деп есептеген адамдары кімдер?", options: ["Байтас пен Жұмабай", "Өз қатарластары", "Зере әжесі мен шешесі", "Орыс достары"], ans: 2 },
+            { type: 'single', points: 1, q: "Барлас ақынның «Шындасаң, шыңға жетерсің» деген сөзі нені білдіреді?", options: ["Тауға шығу керектігін", "Абайдың болашақ ұлы ақын боларына сенімді", "Байлыққа жету жолын", "Билікке ұмтылуды"], ans: 1 }
+        ];
+
+        let userState = {}; // Stores user answers: { questionIndex: answerValue }
+
+        function initQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+            
+            // Calculate total possible points to show initially
+            const totalPoints = questions.reduce((acc, q) => acc + q.points, 0);
+            document.getElementById('score-display').textContent = `0 / ${totalPoints}`;
+            
+            questions.forEach((q, index) => {
+                const qDiv = document.createElement('div');
+                qDiv.className = 'bg-gray-900 bg-opacity-60 p-5 rounded border border-gray-700 shadow-lg';
+                
+                let content = `
+                <div class="flex justify-between items-start mb-4">
+                    <p class="text-cyan-300 font-bold cyber-font text-lg flex-grow"><span class="text-neon-purple mr-2">#${index + 1}</span> ${q.q}</p>
+                    <span class="text-xs font-bold bg-blue-900 text-blue-200 px-2 py-1 rounded ml-2 whitespace-nowrap">${q.points} ұпай</span>
+                </div>`;
+                
+                // RENDER BASED ON TYPE
+                if (q.type === 'single') {
+                    content += `<div class="grid grid-cols-1 gap-2">`;
+                    q.options.forEach((opt, i) => {
+                        content += `<button onclick="setSingle(${index}, ${i}, this)" class="option-btn text-left p-3 rounded bg-gray-800 text-gray-300 border border-gray-600 hover:text-white transition-all">${opt}</button>`;
+                    });
+                    content += `</div>`;
+                } 
+                else if (q.type === 'multiple') {
+                    content += `<div class="space-y-2">`;
+                    q.options.forEach((opt, i) => {
+                        content += `
+                        <label class="flex items-center p-3 rounded bg-gray-800 border border-gray-600 cursor-pointer hover:bg-gray-700 transition-colors">
+                            <input type="checkbox" class="cyber-checkbox" onchange="setMultiple(${index}, ${i}, this)">
+                            <span class="text-gray-300">${opt}</span>
+                        </label>`;
+                    });
+                    content += `</div>`;
+                }
+                else if (q.type === 'order') {
+                    content += `<div class="space-y-2" id="order-container-${index}">`;
+                    let items = [...q.items]; 
+                    let shuffledIndices = items.map((_, i) => i).sort(() => Math.random() - 0.5);
+                    userState[index] = shuffledIndices;
+
+                    shuffledIndices.forEach((itemIdx, pos) => {
+                        content += renderOrderItem(index, itemIdx, q.items[itemIdx], pos, items.length);
+                    });
+                    content += `</div>`;
+                }
+                else if (q.type === 'match') {
+                    let rightOptions = q.pairs.map((p, i) => `<option value="${i}">${p.right}</option>`).sort(() => Math.random() - 0.5).join('');
+                    
+                    content += `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">`;
+                    q.pairs.forEach((pair, i) => {
+                        content += `
+                        <div class="match-item flex flex-col">
+                            <span class="text-neon-blue font-semibold mb-1">${pair.left}</span>
+                            <select class="cyber-input w-full p-2 rounded text-sm text-white bg-gray-800" onchange="setMatch(${index}, ${i}, this.value)">
+                                <option value="">--- Таңдаңыз ---</option>
+                                ${rightOptions}
+                            </select>
+                        </div>`;
+                    });
+                    content += `</div>`;
+                    userState[index] = {}; 
+                }
+                else if (q.type === 'text') {
+                    content += `
+                    <div>
+                        <input type="text" class="cyber-input w-full p-3 rounded text-white" placeholder="Жауабыңызды осында жазыңыз..." oninput="setText(${index}, this.value)">
+                    </div>`;
+                }
+
+                qDiv.innerHTML = content;
+                container.appendChild(qDiv);
+            });
+        }
+
+        // ... existing helper renderers and state handlers ...
+        function renderOrderItem(qIndex, itemIdx, text, pos, total) {
+            return `
+            <div class="order-item rounded flex items-center justify-between" data-idx="${itemIdx}">
+                <span class="text-sm md:text-base mr-2 flex-grow">${text}</span>
+                <div class="flex flex-col gap-1">
+                    <button onclick="moveOrder(${qIndex}, ${pos}, -1)" class="bg-blue-900 text-xs px-2 py-1 rounded hover:bg-blue-700" ${pos === 0 ? 'disabled style="opacity:0.3"' : ''}>▲</button>
+                    <button onclick="moveOrder(${qIndex}, ${pos}, 1)" class="bg-blue-900 text-xs px-2 py-1 rounded hover:bg-blue-700" ${pos === total - 1 ? 'disabled style="opacity:0.3"' : ''}>▼</button>
+                </div>
+            </div>`;
+        }
+
+        function setSingle(qIndex, optIndex, btn) {
+            userState[qIndex] = optIndex;
+            const parent = btn.parentElement;
+            parent.querySelectorAll('.option-btn').forEach(b => {
+                b.classList.remove('selected');
+                b.style.borderColor = "#4b5563";
+            });
+            btn.classList.add('selected');
+        }
+
+        function setMultiple(qIndex, optIndex, checkbox) {
+            if (!userState[qIndex]) userState[qIndex] = [];
+            if (checkbox.checked) {
+                userState[qIndex].push(optIndex);
+            } else {
+                userState[qIndex] = userState[qIndex].filter(i => i !== optIndex);
+            }
+        }
+
+        function moveOrder(qIndex, currentPos, direction) {
+            const arr = userState[qIndex];
+            const newPos = currentPos + direction;
+            [arr[currentPos], arr[newPos]] = [arr[newPos], arr[currentPos]];
+            const container = document.getElementById(`order-container-${qIndex}`);
+            const qData = questions[qIndex];
+            let newHTML = '';
+            arr.forEach((itemIdx, pos) => {
+                newHTML += renderOrderItem(qIndex, itemIdx, qData.items[itemIdx], pos, arr.length);
+            });
+            container.innerHTML = newHTML;
+        }
+
+        function setMatch(qIndex, pairIndex, value) {
+            if (!userState[qIndex]) userState[qIndex] = {};
+            userState[qIndex][pairIndex] = parseInt(value);
+        }
+
+        function setText(qIndex, value) {
+            userState[qIndex] = value.trim().toLowerCase();
+        }
+
+        // --- CHECKING LOGIC ---
+        function checkAnswers() {
+            let score = 0;
+            let maxScore = 0;
+            const quizItems = document.getElementById('quiz-container').children;
+
+            questions.forEach((q, i) => {
+                const itemDiv = quizItems[i];
+                let isCorrect = false;
+                maxScore += q.points;
+
+                if (q.type === 'single') {
+                    if (userState[i] === q.ans) isCorrect = true;
+                    const btns = itemDiv.querySelectorAll('.option-btn');
+                    if (userState[i] !== undefined && userState[i] !== null) {
+                        if (isCorrect) btns[userState[i]].classList.add('correct');
+                        else {
+                            btns[userState[i]].classList.add('wrong');
+                            btns[q.ans].classList.add('correct');
+                        }
+                    }
+                }
+                else if (q.type === 'multiple') {
+                    const userAns = userState[i] ? userState[i].sort().join(',') : '';
+                    const correctAns = q.ans.sort().join(',');
+                    if (userAns === correctAns) isCorrect = true;
+                    if (isCorrect) itemDiv.style.border = "2px solid lime";
+                    else itemDiv.style.border = "2px solid red";
+                }
+                else if (q.type === 'order') {
+                    const currentOrder = userState[i] || [];
+                    if (JSON.stringify(currentOrder) === JSON.stringify(q.ans)) isCorrect = true;
+                     if (isCorrect) itemDiv.style.border = "2px solid lime";
+                    else itemDiv.style.border = "2px solid red";
+                }
+                else if (q.type === 'match') {
+                    let allMatch = true;
+                    const userMatches = userState[i] || {};
+                    for(let k=0; k<q.pairs.length; k++) {
+                        if (userMatches[k] !== k) allMatch = false;
+                    }
+                    if (allMatch) isCorrect = true;
+                     if (isCorrect) itemDiv.style.border = "2px solid lime";
+                    else itemDiv.style.border = "2px solid red";
+                }
+                else if (q.type === 'text') {
+                    const val = userState[i] || "";
+                    if (q.ans.some(a => a.toLowerCase() === val)) isCorrect = true;
+                    const input = itemDiv.querySelector('input');
+                    if (isCorrect) input.style.border = "2px solid lime";
+                    else input.style.border = "2px solid red";
+                }
+
+                if (isCorrect) score += q.points;
+            });
+
+            const scoreDisplay = document.getElementById('score-display');
+            scoreDisplay.textContent = `${score} / ${maxScore}`;
+            scoreDisplay.classList.add('scale-125', 'text-green-400');
+            
+            if(score > (maxScore * 0.75)) playCyberSound('success');
+            else playCyberSound('error');
+            
+            setTimeout(() => scoreDisplay.classList.remove('scale-125'), 500);
+        }
+
+        // Initialize
+        initQuiz();
+    </script>
+</body>
+</html>
